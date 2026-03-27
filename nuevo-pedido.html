@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeniBot — Registrar Pedido</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #1e2535;
+      --bg-card:   #252d3d;
+      --bg-input:  #1a2030;
+      --border:    #3a4560;
+      --border-focus: #c084b0;
+      --text:      #e8e6e0;
+      --text-muted:#8a93a8;
+      --brand:     #e8a0c8;
+      --brand-dim: #b56a96;
+      --btn:       #c07aa8;
+      --btn-hover: #d48fbf;
+      --error:     #f28b82;
+      --success:   #81c995;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 48px 16px 64px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px 36px 44px;
+      animation: fadeUp .45s cubic-bezier(.22,.68,0,1.2) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Header ── */
+    .brand {
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--brand);
+      margin-bottom: 10px;
+    }
+
+    .title {
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.15;
+      margin-bottom: 36px;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      width: 40px;
+      height: 2px;
+      background: var(--brand-dim);
+      border-radius: 2px;
+      margin: 0 auto 36px;
+      margin-top: -24px;
+    }
+
+    /* ── Form ── */
+    .field {
+      margin-bottom: 22px;
+      animation: fadeUp .45s cubic-bezier(.22,.68,0,1.2) both;
+    }
+    .field:nth-child(1) { animation-delay: .08s; }
+    .field:nth-child(2) { animation-delay: .14s; }
+    .field:nth-child(3) { animation-delay: .20s; }
+    .field:nth-child(4) { animation-delay: .26s; }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    label span.req {
+      color: var(--brand);
+      margin-left: 2px;
+    }
+
+    label span.opt {
+      color: var(--text-muted);
+      font-weight: 300;
+      letter-spacing: 0;
+      text-transform: none;
+      font-size: 11px;
+      margin-left: 4px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 300;
+      padding: 13px 16px;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: var(--text-muted);
+      opacity: .6;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(192,122,168,.12);
+    }
+
+    input.error, textarea.error, select.error {
+      border-color: var(--error);
+    }
+
+    textarea {
+      resize: none;
+      height: 90px;
+      line-height: 1.6;
+    }
+
+    /* Monto con prefijo $ */
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-wrap .prefix {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 400;
+      pointer-events: none;
+    }
+
+    .input-wrap input {
+      padding-left: 30px;
+    }
+
+    /* Date input */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(.5) sepia(1) hue-rotate(280deg) saturate(.6);
+      cursor: pointer;
+      opacity: .7;
+    }
+
+    /* Select arrow */
+    .select-wrap {
+      position: relative;
+    }
+
+    .select-wrap::after {
+      content: '';
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 5px solid var(--text-muted);
+      pointer-events: none;
+    }
+
+    select option {
+      background: var(--bg-card);
+      color: var(--text);
+    }
+
+    /* Error msg */
+    .err-msg {
+      font-size: 11px;
+      color: var(--error);
+      margin-top: 5px;
+      display: none;
+    }
+
+    .field.has-error .err-msg {
+      display: block;
+    }
+
+    /* ── Button ── */
+    .btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 15px;
+      background: var(--btn);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: .04em;
+      cursor: pointer;
+      transition: background .2s, transform .12s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn:hover { background: var(--btn-hover); }
+    .btn:active { transform: scale(.98); }
+
+    .btn.loading .btn-text { opacity: 0; }
+    .btn.loading::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255,255,255,.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Success state ── */
+    .success-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 20px 0 8px;
+      animation: fadeUp .4s ease both;
+    }
+
+    .success-screen.show { display: flex; }
+    .form-body.hide { display: none; }
+
+    .check-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(129,201,149,.12);
+      border: 2px solid var(--success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .check-circle svg {
+      width: 28px;
+      height: 28px;
+      stroke: var(--success);
+      stroke-width: 2.5;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .success-screen h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .success-screen p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Mobile */
+    @media (max-width: 480px) {
+      body { padding: 28px 12px 48px; }
+      .card { padding: 32px 24px 36px; border-radius: 16px; }
+      .title { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <p class="brand">NeniBot</p>
+  <h1 class="title">Registrar pedido</h1>
+  <div class="divider"></div>
+
+  <div class="form-body">
+    <form id="pedidoForm" novalidate>
+
+      <div class="field" id="f-cliente">
+        <label for="cliente">Cliente <span class="req">*</span></label>
+        <input type="text" id="cliente" name="cliente" placeholder="Nombre del cliente" autocomplete="off">
+        <p class="err-msg">Por favor ingresa el nombre del cliente.</p>
+      </div>
+
+      <div class="field" id="f-concepto">
+        <label for="concepto">Descripción del pedido <span class="req">*</span></label>
+        <textarea id="concepto" name="concepto" placeholder="¿Qué lleva el pedido?"></textarea>
+        <p class="err-msg">Por favor describe el pedido.</p>
+      </div>
+
+      <div class="field" id="f-monto">
+        <label for="monto">Monto <span class="req">*</span></label>
+        <div class="input-wrap">
+          <span class="prefix">$</span>
+          <input type="number" id="monto" name="monto" placeholder="0.00" min="0" step="0.01">
+        </div>
+        <p class="err-msg">Por favor ingresa un monto válido.</p>
+      </div>
+
+      <div class="field" id="f-entrega">
+        <label for="entrega">Fecha de entrega <span class="opt">(opcional)</span></label>
+        <input type="date" id="entrega" name="entrega">
+      </div>
+
+      <button type="submit" class="btn" id="submitBtn">
+        <span class="btn-text">Registrar pedido</span>
+      </button>
+
+    </form>
+  </div>
+
+  <div class="success-screen" id="successScreen">
+    <div class="check-circle">
+      <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h2>¡Pedido registrado!</h2>
+    <p>Tu pedido fue guardado con éxito.<br>Regresa a WhatsApp para continuar.</p>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById('pedidoForm');
+  const btn  = document.getElementById('submitBtn');
+
+  function validate() {
+    let ok = true;
+
+    const fields = [
+      { id: 'cliente',  wrap: 'f-cliente',  check: v => v.trim().length > 0 },
+      { id: 'concepto', wrap: 'f-concepto', check: v => v.trim().length > 0 },
+      { id: 'monto',    wrap: 'f-monto',    check: v => v !== '' && parseFloat(v) > 0 },
+    ];
+
+    fields.forEach(f => {
+      const el   = document.getElementById(f.id);
+      const wrap = document.getElementById(f.wrap);
+      if (!f.check(el.value)) {
+        wrap.classList.add('has-error');
+        el.classList.add('error');
+        ok = false;
+      } else {
+        wrap.classList.remove('has-error');
+        el.classList.remove('error');
+      }
+    });
+
+    return ok;
+  }
+
+  // Limpiar error al escribir
+  ['cliente','concepto','monto'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', () => {
+      el.classList.remove('error');
+      el.closest('.field').classList.remove('has-error');
+    });
+  });
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    btn.classList.add('loading');
+    btn.disabled = true;
+
+    const payload = {
+      id_usuario:       new URLSearchParams(location.search).get('u') || '',
+      tipo_registro:    'pedido',
+      cliente_proveedor: document.getElementById('cliente').value.trim(),
+      concepto:         document.getElementById('concepto').value.trim(),
+      monto:            parseFloat(document.getElementById('monto').value),
+      fecha_entrega:    document.getElementById('entrega').value || null,
+      estatus:          'pendiente',
+    };
+
+    try {
+      // TODO: reemplazar con el endpoint real al conectar a PostgreSQL
+      // await fetch('/api/registros', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+      await new Promise(r => setTimeout(r, 1200)); // simulación
+
+      document.querySelector('.form-body').classList.add('hide');
+      document.getElementById('successScreen').classList.add('show');
+    } catch (err) {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+      alert('Hubo un error al guardar el pedido. Intenta de nuevo.');
+    }
+  });
+</script>
+
+</body>
+</html>
